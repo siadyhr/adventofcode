@@ -68,3 +68,39 @@ result = 0
 for goal, button in zip(goals, new_buttons):
     result += min_presses(goal, button)
 print("Part 1:", result) #07.35
+def integer_gram_schmidt(A):
+#    print(A)
+    n_pivots = 0
+    for col in range(len(A[0])):
+        for row in range(n_pivots, len(A)):
+            if A[row][col] != 0:
+                break
+        else:
+            # If no new pivot was found
+#            print("No pivot in column %s" % col)
+            continue
+        # found pivot in (row, col); move it up
+#        print("Pivot in (%s, %s)" % (row, col))
+        A[n_pivots], A[row] = A[row], A[n_pivots]
+        n_pivots += 1
+#        print("A is now")
+#        for line in A:
+#            print(line)
+
+#        print("Subtract rows")
+#        print("We are subtracting using row %s" % n_pivots)
+        for other_row in range(len(A)):
+            if other_row == n_pivots-1:
+                continue
+            # other_row -> q * other_row + p * row
+            # such that the new_other_row[col] = 0
+            A[other_row] = [
+                    A[n_pivots-1][col] * x
+                    -
+                    A[other_row][col] * y
+                    for x, y in zip(A[other_row], A[n_pivots-1])
+                    ]
+#        print("A is now")
+#        for line in A:
+#            print(line)
+    return A
