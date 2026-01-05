@@ -104,3 +104,16 @@ def integer_gram_schmidt(A):
 #        for line in A:
 #            print(line)
     return A
+def n_free_vars(A):
+    # There is one pivot per non-zero row
+    # n_columns = n_pivots + n_free_vars
+    return (
+            # n_columns
+            len(A[0])
+            -
+            # n_non_zero_rows = n_pivots
+            sum(
+                1 if any(x != 0 for x in row) else 0
+                for row in A
+            )
+        )
