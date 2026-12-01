@@ -1,5 +1,6 @@
 #08.00
 import sys
+import matplotlib.pyplot as plt
 data = [tuple(map(int, line[:-1].split(","))) for line in sys.stdin]
 areas = {
         (i, j) : (1 + abs(y2 - y1))*(1 + abs(x2 - x1))
@@ -56,6 +57,10 @@ def new_check(a, b, q, p):
             return False
 #    print("Intersection check ok")
     return True
+
+fig, ax = plt.subplots()
+ax.plot([x for x,_ in data + data[:1]], [y for _,y in data + data[:1]])
+plt.plot()
 
 for (i, j) in sorted(areas, key = lambda x : areas[x], reverse=True):
 #    print("Trying", data[i], data[j], "with area", areas[(i, j)])
