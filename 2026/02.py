@@ -21,20 +21,15 @@ print("Part 1\n", part1, sep="")
 part2 = 0
 data2 = collections.Counter(data)
 # Distance from steps of length 6
-part2 = sum(6*(x-1) for x in data2.values())
+# `6 +` because of the initial step r->r
+# This only works because the input data contains r...
+if "r" not in data2:
+    print("Warning! r not in data")
+part2 = 6 + sum(6*(x-1) for x in data2.values())
 
 # Distance from steps between letters
+# Always take the longest possible step
 steps = sorted(data2.keys(), key = lambda x : "roygbv".index(x))
-if "r" not in steps:
-    print("Warning!")
-x = "r"
-while steps:
-    y = steps.pop()
-    if y == "r":
-        break
-    part2 += d(x, y)
-    print("%s->%s (%s)" % (x, y, d(x, y)))
-    x = y
-part2 += 6
+part2 += sum(d(y, x) for (x,y) in zip(steps[1:], steps[2:] + ["r"]))
 print("Part 2\n", part2, sep="")
 #06.25
