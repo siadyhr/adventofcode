@@ -153,6 +153,45 @@ def pseudoinv_technique(A):
     ax.set_title("The matrix $1 - A^+ A$\nShould be the $0$-matrix for all equations to have unique solutions")
     fig.colorbar(matshown)
 
+    fig, ax = plt.subplots()
+    ax.set_title("All the points")
+    points = {}
+
+    for var in variables:
+        (x, y) = (Ainv @ b)[2*variable_ids[var]:2*variable_ids[var]+2]
+        points[var] = (x, y)
+        ax.annotate(
+                var,
+                (x,y)
+                )
+    ax.scatter(*zip(*(
+            coord for name, coord in points.items()
+            if locations.get(name, ["exact"])[0] == "exact"
+        )
+    ))
+    ax.scatter(*zip(*(
+            coord for name, coord in points.items()
+            if locations.get(name, ["exact"])[0] != "exact"
+        )
+    ))
+    for _, instruction in raw_instructions:
+        if instruction[0] == "from":
+            a = instruction[1][0]
+            ax.annotate(
+                "",
+                (points[a][0] + instruction[1][1][0], points[a][1] + instruction[1][1][1]),
+                points[a],
+                arrowprops = {"arrowstyle" : "->", "color" : "blue"}
+            )
+        elif instruction[0] == "between":
+            q, p = instruction[1]
+            ax.annotate(
+                "",
+                points[q],
+                points[p],
+                arrowprops = {"arrowstyle" : "-", "color" : "orange"}
+            )
+
     return out
 
 #part2 = rref_technique(A)
