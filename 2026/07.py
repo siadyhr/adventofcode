@@ -18,25 +18,22 @@ for line in sys.stdin:
 
 @functools.cache
 def get_ubi(label):
-    try:
-        if locations[label][0] == "exact":
-            return locations[label][1]
-        if locations[label][0] == "from":
-            return tuple(
-                    x+y for x,y in zip(
-                        locations[label][1][1],
-                        get_ubi(locations[label][1][0])
-                    )
+    if locations[label][0] == "exact":
+        return locations[label][1]
+    if locations[label][0] == "from":
+        return tuple(
+                x+y for x,y in zip(
+                    locations[label][1][1],
+                    get_ubi(locations[label][1][0])
                 )
-        if locations[label][0] == "between":
-            return tuple(
-                    (x+y)//2 for x,y in zip(
-                        get_ubi(locations[label][1][0]),
-                        get_ubi(locations[label][1][1])
-                    )
+            )
+    if locations[label][0] == "between":
+        return tuple(
+                (x+y)//2 for x,y in zip(
+                    get_ubi(locations[label][1][0]),
+                    get_ubi(locations[label][1][1])
                 )
-    except KeyError:
-        return (0, 0)
+            )
 
 
 #print(locations)
