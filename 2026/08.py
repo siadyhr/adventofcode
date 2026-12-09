@@ -30,10 +30,33 @@ len(seed) + 1 + 2 + ... + n
 len(seed) + n*(n+1)/2
 """
 
+import math
 @functools.cache
 def iteration(seed, i):
     # How many iterations are needed
     # to get symbol i? (0-indexed)
+
+    """Algebraic solution
+    Har brug for
+    i ≤ len(seed) + (1 + 2 + ... + n) - 1
+      = N + n*(n-1)/2 - 1
+    Løs "=" og rund n op
+    i = N + n(n-1)/2 - 1 <=>
+    2i = 2N + n^2 - n - 2 <=>
+    n^2 - n + 2(N-i-1)
+    
+    Skal finde "højre" rod:
+    n = -1/2 + sqrt(1 - 4*2*(n-i-1))/2
+      = -1/2 + sqrt(1/4 - 2(n-i-1))
+    """
+
+    if i <= len(seed) - 1:
+        return 0
+    return math.ceil(
+        (0.25 - 2*(len(seed) - i - 1))**0.5
+        - 0.5
+            )
+
     length = len(seed)
     n = 0
     while i > length - 1:
