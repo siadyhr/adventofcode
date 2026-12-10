@@ -70,8 +70,10 @@ def calculate_distances(graph, start):
     out = {start : 0}
     to_visit = [(0, start)]
     heapq.heapify(to_visit)
+#    print("To visit", to_visit)
     while to_visit:
         dist, pos = heapq.heappop(to_visit)
+#        print("Current position %s (distance %s)" % (pos, dist))
         for neighbour in graph[pos]:
             if dist + 1 < out.get(neighbour, infty):
                 out[neighbour] = dist + 1
@@ -109,4 +111,64 @@ print("Part 1\n", part1, sep="")
 
 part2 = 0
 print("Part 2\n", part2, sep="")
+
+def calculate_multi_distance(graph, start, end):
+    # Return new graph with out[(i, j)]
+    # the minimal distance to start
+    distances = {start : 0}
+    to_visit = [(0, start)]
+    heapq.heapify(to_visit)
+#    print("To visit", to_visit)
+    mindist = 0
+    while to_visit:
+        dist, multipos = heapq.heappop(to_visit)
+        if dist > mindist:
+            print(dist)
+            mindist = dist
+        if multipos == end:
+            print("We are at the end at distance", dist)
+            break
+#        print("Current position %s (distance %s)" % (multipos, dist))
+
+        for direction in (
+                (-1, 0),
+                (1, 0),
+                (0, 1),
+                (0, -1)
+                ):
+            # Find possible neighbours
+            di, dj = direction
+            new_multipos = tuple((i+di, j+dj) for i,j in multipos)
+            if any(
+                    new_pos in problem["graph"][pos]
+                    for pos, new_pos in zip(multipos, new_multipos)
+                    ):
+                # At least one robot can move in this direction
+                # so it is a valid neighbour in the multigraph
+                # new_actual_multipos: only move the robots
+                # that don't hit a wall
+#                print("Some robot can move in this direction!" , direction)
+                new_actual_multipos = tuple(
+                        new_pos if new_pos in problem["graph"] else pos
+                        for pos, new_pos in zip(multipos, new_multipos)
+                        )
+#                print("After broadcast instruction, the position will be")
+#                print("\t", new_actual_multipos)
+
+                if dist + 1 < distances.get(new_actual_multipos, infty):
+                    distances[new_actual_multipos] = dist + 1
+                    heapq.heappush(to_visit, (distances[new_actual_multipos], new_actual_multipos))
+    return distances
+
+part2 = 1
+for problem_visitable, problem in zip(visitables, problems):
+    start = tuple(problem["robots"])
+    end = tuple(problem["shelters"])
+    print("Start", start)
+    print("End", end)
+    distances = calculate_multi_distance(problem["graph"], start, end)
+    print("Distance to multishelter", distances[end])
+    part2 *= distances[end]
+
+print("Part 2\n", part2)#, sep="")
 #06.25
