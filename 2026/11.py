@@ -1,6 +1,7 @@
 import sys
 import functools
 import collections
+import itertools
 
 #07.51.30
 part1 = 0
@@ -19,6 +20,7 @@ part1 = acc
 print("Part 1\n", part1, sep="")
 #07.56.30
 
+#@functools.cache
 def reverse_eval(y, instruction):
     if instruction.split()[3] == "+":
         # y = x + a
@@ -29,13 +31,25 @@ def reverse_eval(y, instruction):
         # Preimage: x = a - y
         return int(instruction.split()[2]) - y
 
+#@functools.cache
 def eval_condition(x, condition):
     # condition is "acc ? a"
     if condition[4] == "<":
         return x < int(condition.split()[-1])
     return x > int(condition.split()[-1])
 
-@functools.cache
+def generator_cache(f):
+    cache = {}
+    def cached_f(*args):
+        if args not in cache:
+            # Insert
+            cache[args] = f(*args)
+        # Duplicate (tee) to return
+        cache[args], out = itertools.tee(cache[args])
+        return out
+    return cached_f
+
+@generator_cache
 def precessors(y, i):
     # Find precessors to instructions[i]
     if i < 0:
@@ -63,15 +77,17 @@ def precessors(y, i):
             yield from precessors(x, i-1)
 
 #data = data[-2:]
-good_values = set()
-for instruction in data:
-    for x in precessors(2026, len(data)-1):
-        good_values.add(x)
-#        print(">", x)
+def DFS_points():
+    good_values = set()
+    for instruction in data:
+        for x in precessors(2026, len(data)-1):
+            good_values.add(x)
+            if len(good_values) % 10000 == 0:
+                print("%sk" % (len(good_values)//1000))
+    #        print(">", x)
+    return good_values
 
-print(sorted(good_values))
-print(len(good_values))
 
-part2 = len(good_values)
+part2 = len(DFS_points())
 print("Part 2\n", part2, sep="")
 #06.25
